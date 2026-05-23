@@ -1,0 +1,847 @@
+---
+import "../styles/global.css";
+
+const dayLabels = [
+  { id: "mon", label: "Lunes" },
+  { id: "tue", label: "Martes" },
+  { id: "wed", label: "Miercoles" },
+  { id: "thu", label: "Jueves" },
+  { id: "fri", label: "Viernes" },
+  { id: "sat", label: "Sabado" }
+];
+
+const rewards = [
+  {
+    id: "pause",
+    title: "Pausa premium",
+    cost: 12,
+    detail: "20 min para desconectar"
+  },
+  {
+    id: "coffee",
+    title: "Cafe con calma",
+    cost: 18,
+    detail: "Una recompensa simple"
+  },
+  {
+    id: "free-night",
+    title: "Noche libre",
+    cost: 30,
+    detail: "Sin pendiente extra"
+  }
+];
+---
+
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Economia de fichas semanal con actividades, calendario, caritas y recompensas."
+    />
+    <title>Habit Pulse</title>
+  </head>
+  <body class="min-h-screen bg-[#f6f3eb] text-stone-950">
+    <main class="mx-auto flex min-h-screen w-full max-w-7xl flex-col gap-5 px-4 py-5 sm:px-6 lg:px-8">
+      <section class="grid gap-5 lg:grid-cols-[1.1fr_0.9fr]">
+        <div class="relative overflow-hidden rounded-lg bg-[#087f7a] p-6 text-white shadow-sm sm:p-8">
+          <div class="absolute inset-y-0 right-0 hidden w-1/2 opacity-20 sm:block">
+            <div class="grid h-full grid-cols-6 gap-2 p-5">
+              {Array.from({ length: 36 }).map((_, index) => (
+                <div
+                  class:list={[
+                    "rounded-sm border border-white/25",
+                    index % 4 === 0 ? "bg-[#f8df53]" : "bg-white/10"
+                  ]}
+                />
+              ))}
+            </div>
+          </div>
+
+          <div class="relative max-w-2xl">
+            <p class="mb-3 text-sm font-semibold uppercase tracking-[0.18em] text-[#f8df53]">
+              Economia de fichas
+            </p>
+            <h1 class="max-w-2xl text-4xl font-black leading-tight sm:text-5xl">
+              Calendario semanal con caritas y recompensas.
+            </h1>
+            <p class="mt-4 max-w-xl text-base leading-7 text-white/90 sm:text-lg">
+              Asigna actividades de lunes a sabado, marca si se lograron y deja
+              que las fichas construyan motivacion visible.
+            </p>
+          </div>
+        </div>
+
+        <aside class="grid gap-4">
+          <section class="grid gap-4 rounded-lg border border-stone-200 bg-white p-5 shadow-sm">
+            <div class="flex items-center justify-between gap-4">
+              <div>
+                <p class="text-sm font-medium text-stone-500">Progreso semanal</p>
+                <p class="text-3xl font-black text-stone-950">
+                  <span id="happy-count">0</span>/<span id="planned-count">0</span>
+                </p>
+              </div>
+              <div
+                class="grid size-20 place-items-center rounded-full border-8 border-[#f8df53] bg-[#fff7bf] text-xl font-black text-[#087f7a]"
+                id="score-ring"
+              >
+                0%
+              </div>
+            </div>
+
+            <div class="h-3 overflow-hidden rounded-full bg-stone-100">
+              <div
+                id="progress-bar"
+                class="h-full w-0 rounded-full bg-[#087f7a] transition-all duration-300"
+              >
+              </div>
+            </div>
+          </section>
+
+          <section class="rounded-lg border border-stone-200 bg-white p-5 shadow-sm">
+            <p class="text-sm font-bold uppercase tracking-[0.14em] text-stone-500">
+              Dia y hora
+            </p>
+            <p class="mt-3 text-2xl font-black text-stone-950" id="date-label">
+              Cargando fecha
+            </p>
+            <p class="mt-1 font-mono text-4xl font-black text-[#087f7a]" id="time-label">
+              00:00:00
+            </p>
+            <p class="mt-3 rounded-md bg-stone-100 px-3 py-2 text-sm font-bold text-stone-600" id="storage-label">
+              Base local: conectando
+            </p>
+          </section>
+        </aside>
+      </section>
+
+      <section class="grid min-w-0 gap-4 xl:grid-cols-[280px_minmax(0,1fr)]">
+        <aside class="grid gap-4 self-start">
+          <section class="rounded-lg border border-stone-200 bg-white p-4 shadow-sm">
+            <p class="text-sm font-bold uppercase tracking-[0.14em] text-stone-500">
+              Nueva actividad
+            </p>
+            <form class="mt-4 grid gap-3" id="activity-form">
+              <label class="grid gap-1">
+                <span class="text-sm font-bold text-stone-700">Actividad</span>
+                <input
+                  class="rounded-md border border-stone-300 px-3 py-2 outline-none focus:border-[#087f7a]"
+                  id="activity-title"
+                  maxlength="70"
+                  placeholder="Ej. Ordenar mochila"
+                  required
+                  type="text"
+                />
+              </label>
+
+              <label class="grid gap-1">
+                <span class="text-sm font-bold text-stone-700">Meta</span>
+                <input
+                  class="rounded-md border border-stone-300 px-3 py-2 outline-none focus:border-[#087f7a]"
+                  id="activity-target"
+                  maxlength="80"
+                  placeholder="Ej. Antes de dormir"
+                  type="text"
+                />
+              </label>
+
+              <label class="grid gap-1">
+                <span class="text-sm font-bold text-stone-700">Fichas por carita feliz</span>
+                <input
+                  class="rounded-md border border-stone-300 px-3 py-2 outline-none focus:border-[#087f7a]"
+                  id="activity-tokens"
+                  max="20"
+                  min="1"
+                  type="number"
+                  value="5"
+                />
+              </label>
+
+              <fieldset>
+                <legend class="mb-2 text-sm font-bold text-stone-700">Dias</legend>
+                <div class="grid grid-cols-3 gap-2">
+                  {dayLabels.map((day) => (
+                    <label class="flex items-center gap-2 rounded-md bg-stone-100 px-2 py-2 text-sm font-bold text-stone-700">
+                      <input class="day-choice accent-[#087f7a]" type="checkbox" value={day.id} checked />
+                      {day.label.slice(0, 3)}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+
+              <button
+                class="rounded-md bg-stone-950 px-4 py-2 text-sm font-black text-white hover:bg-[#087f7a]"
+                type="submit"
+              >
+                Agregar actividad
+              </button>
+            </form>
+          </section>
+
+          <section class="rounded-lg border border-stone-200 bg-white p-4 shadow-sm">
+            <p class="text-sm font-bold uppercase tracking-[0.14em] text-stone-500">
+              Fichas
+            </p>
+            <div class="mt-3 rounded-md bg-[#087f7a] p-4 text-white">
+              <p class="text-sm font-semibold text-[#f8df53]">Saldo actual</p>
+              <p class="mt-1 text-4xl font-black"><span id="token-balance">0</span> FP</p>
+            </div>
+            <div class="mt-3 grid grid-cols-2 gap-2">
+              <div class="rounded-md bg-stone-100 p-3">
+                <p class="text-xs font-bold uppercase tracking-[0.12em] text-stone-500">Semana</p>
+                <p class="text-2xl font-black text-stone-950" id="tokens-earned">+0</p>
+              </div>
+              <div class="rounded-md bg-stone-100 p-3">
+                <p class="text-xs font-bold uppercase tracking-[0.12em] text-stone-500">Nivel</p>
+                <p class="text-2xl font-black text-stone-950" id="token-level">1</p>
+              </div>
+            </div>
+          </section>
+        </aside>
+
+        <section class="min-w-0 rounded-lg border border-stone-200 bg-white p-4 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="text-sm font-bold uppercase tracking-[0.14em] text-stone-500">
+                Calendario
+              </p>
+              <h2 class="mt-1 text-2xl font-black text-stone-950">Lunes a sabado</h2>
+            </div>
+            <button
+              class="rounded-md border border-stone-300 px-3 py-2 text-sm font-black text-stone-700 hover:border-[#087f7a] hover:text-[#087f7a]"
+              id="reset-week"
+              type="button"
+            >
+              Reiniciar semana
+            </button>
+          </div>
+
+          <div class="mt-4 max-w-full overflow-x-auto">
+            <table class="w-full table-fixed border-collapse overflow-hidden rounded-lg text-left">
+              <thead>
+                <tr>
+                  <th class="w-[34%] border border-white bg-[#3f80b5] p-2 text-xs font-black text-white sm:w-[190px] sm:text-sm">
+                    Conductas
+                  </th>
+                  {dayLabels.map((day) => (
+                    <th class="border border-white bg-[#3f80b5] p-2 text-center text-xs font-black text-white sm:text-sm">
+                      <span class="sm:hidden">{day.label.slice(0, 1)}</span>
+                      <span class="hidden sm:inline">{day.label}</span>
+                    </th>
+                  ))}
+                  <th class="w-[44px] border border-white bg-[#3f80b5] p-2 text-center text-xs font-black text-white sm:w-[74px] sm:text-sm">
+                    <span class="sm:hidden">X</span>
+                    <span class="hidden sm:inline">Quitar</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody id="activity-table"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <aside class="grid gap-4 self-start md:grid-cols-3 xl:col-start-2">
+          <section class="rounded-lg border border-stone-200 bg-white p-4 shadow-sm">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <p class="text-sm font-bold uppercase tracking-[0.14em] text-stone-500">
+                  Coach IA
+                </p>
+                <h2 class="mt-2 text-xl font-black text-stone-950">Siguiente mejor paso</h2>
+              </div>
+              <span class="rounded-full bg-[#f8df53] px-3 py-1 text-xs font-black text-[#087f7a]">
+                Local
+              </span>
+            </div>
+            <p class="mt-4 rounded-md bg-[#f6f3eb] p-4 text-sm font-semibold leading-6 text-stone-700" id="ai-message">
+              Analizando la semana.
+            </p>
+            <button
+              class="mt-3 w-full rounded-md bg-stone-950 px-4 py-2 text-sm font-black text-white hover:bg-[#087f7a]"
+              id="ai-boost"
+              type="button"
+            >
+              Generar sugerencia
+            </button>
+          </section>
+
+          <section class="rounded-lg border border-stone-200 bg-white p-4 shadow-sm">
+            <p class="text-sm font-bold uppercase tracking-[0.14em] text-stone-500">
+              Recompensas
+            </p>
+            <div class="mt-3 grid gap-2">
+              {rewards.map((reward) => (
+                <article class="rounded-md border border-stone-200 p-3" data-reward={reward.id}>
+                  <div class="flex items-start justify-between gap-3">
+                    <div>
+                      <h3 class="font-black text-stone-950">{reward.title}</h3>
+                      <p class="text-sm font-medium text-stone-500">{reward.detail}</p>
+                    </div>
+                    <span class="shrink-0 rounded-full bg-stone-100 px-2.5 py-1 text-xs font-black text-stone-700">
+                      {reward.cost} FP
+                    </span>
+                  </div>
+                  <button
+                    class="reward-btn mt-3 w-full rounded-md border border-stone-300 px-3 py-2 text-sm font-black text-stone-700 hover:border-[#087f7a] hover:text-[#087f7a] disabled:cursor-not-allowed disabled:opacity-45"
+                    data-cost={reward.cost}
+                    data-title={reward.title}
+                    type="button"
+                  >
+                    Canjear
+                  </button>
+                </article>
+              ))}
+            </div>
+          </section>
+
+          <section class="rounded-lg border border-stone-200 bg-white p-4 shadow-sm">
+            <p class="text-sm font-bold uppercase tracking-[0.14em] text-stone-500">
+              Historial
+            </p>
+            <ul class="mt-3 grid gap-2 text-sm font-semibold text-stone-600" id="token-history">
+              <li class="rounded-md bg-stone-100 p-3">Aun no hay movimientos.</li>
+            </ul>
+          </section>
+        </aside>
+      </section>
+    </main>
+
+    <script>
+      type DayId = "mon" | "tue" | "wed" | "thu" | "fri" | "sat";
+      type Mood = "happy" | "sad";
+      type Activity = {
+        id: string;
+        title: string;
+        target: string;
+        tokens: number;
+        days: DayId[];
+      };
+      type EconomyState = {
+        balance: number;
+        earnedWeek: number;
+        weekKey: string;
+        history: string[];
+      };
+      type PersistedState = {
+        activities: Activity[] | null;
+        marks: Record<string, Mood>;
+        economy: EconomyState | null;
+      };
+
+      const dayLabels: Array<{ id: DayId; label: string }> = [
+        { id: "mon", label: "Lunes" },
+        { id: "tue", label: "Martes" },
+        { id: "wed", label: "Miercoles" },
+        { id: "thu", label: "Jueves" },
+        { id: "fri", label: "Viernes" },
+        { id: "sat", label: "Sabado" }
+      ];
+      const defaultActivities: Activity[] = [
+        {
+          id: "dish",
+          title: "Recoger su plato despues de cenar",
+          target: "Antes de ir a ver la tele",
+          tokens: 4,
+          days: ["mon", "tue", "wed", "thu", "fri"]
+        },
+        {
+          id: "table",
+          title: "Poner la mesa",
+          target: "Al volver del colegio a medio dia",
+          tokens: 5,
+          days: ["mon", "tue", "wed", "thu", "fri", "sat"]
+        },
+        {
+          id: "respect",
+          title: "Responder con respeto",
+          target: "Sin gritar ni contestar mal",
+          tokens: 6,
+          days: ["mon", "tue", "wed", "thu", "fri", "sat"]
+        }
+      ];
+
+      const activitiesKey = "habit-pulse-week-activities";
+      const marksKey = "habit-pulse-week-marks";
+      const economyKey = "habit-pulse-economy";
+      const tableBody = document.querySelector<HTMLTableSectionElement>("#activity-table")!;
+      const form = document.querySelector<HTMLFormElement>("#activity-form")!;
+      const titleInput = document.querySelector<HTMLInputElement>("#activity-title")!;
+      const targetInput = document.querySelector<HTMLInputElement>("#activity-target")!;
+      const tokensInput = document.querySelector<HTMLInputElement>("#activity-tokens")!;
+      const dayChoices = Array.from(document.querySelectorAll<HTMLInputElement>(".day-choice"));
+      const resetWeek = document.querySelector<HTMLButtonElement>("#reset-week")!;
+      const happyCount = document.querySelector<HTMLElement>("#happy-count")!;
+      const plannedCount = document.querySelector<HTMLElement>("#planned-count")!;
+      const scoreRing = document.querySelector<HTMLElement>("#score-ring")!;
+      const progressBar = document.querySelector<HTMLElement>("#progress-bar")!;
+      const dateLabel = document.querySelector<HTMLElement>("#date-label")!;
+      const timeLabel = document.querySelector<HTMLElement>("#time-label")!;
+      const storageLabel = document.querySelector<HTMLElement>("#storage-label")!;
+      const tokenBalance = document.querySelector<HTMLElement>("#token-balance")!;
+      const tokensEarned = document.querySelector<HTMLElement>("#tokens-earned")!;
+      const tokenLevel = document.querySelector<HTMLElement>("#token-level")!;
+      const tokenHistory = document.querySelector<HTMLElement>("#token-history")!;
+      const aiMessage = document.querySelector<HTMLElement>("#ai-message")!;
+      const aiBoost = document.querySelector<HTMLButtonElement>("#ai-boost")!;
+      const rewardButtons = Array.from(document.querySelectorAll<HTMLButtonElement>(".reward-btn"));
+
+      let activities: Activity[] = defaultActivities;
+      let marks: Record<string, Mood> = {};
+      const economy = createEmptyEconomy();
+
+      void boot();
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const selectedDays = dayChoices
+          .filter((choice) => choice.checked)
+          .map((choice) => choice.value as DayId);
+
+        if (!titleInput.value.trim() || selectedDays.length === 0) {
+          aiMessage.textContent = "Agrega un nombre y al menos un dia para crear la actividad.";
+          return;
+        }
+
+        activities = [
+          ...activities,
+          {
+            id: `custom-${Date.now()}`,
+            title: titleInput.value.trim(),
+            target: targetInput.value.trim() || "Sin meta especifica",
+            tokens: clamp(Number(tokensInput.value || 5), 1, 20),
+            days: selectedDays
+          }
+        ];
+
+        saveActivities();
+        form.reset();
+        tokensInput.value = "5";
+        dayChoices.forEach((choice) => {
+          choice.checked = true;
+        });
+        addHistory("+ actividad nueva");
+        render();
+      });
+
+      resetWeek.addEventListener("click", () => {
+        marks = {};
+        economy.earnedWeek = 0;
+        economy.weekKey = getWeekKey();
+        addHistory("Semana reiniciada");
+        saveMarks();
+        saveEconomy();
+        render();
+      });
+
+      aiBoost.addEventListener("click", () => {
+        aiMessage.textContent = buildAiMessage(true);
+      });
+
+      rewardButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          const cost = Number(button.dataset.cost || 0);
+          const title = button.dataset.title || "Recompensa";
+
+          if (economy.balance < cost) {
+            aiMessage.textContent = `Faltan ${cost - economy.balance} FP para canjear "${title}". Busca una carita feliz mas esta semana.`;
+            return;
+          }
+
+          economy.balance -= cost;
+          addHistory(`-${cost} FP - Canje: ${title}`);
+          saveEconomy();
+          render();
+        });
+      });
+
+      async function boot() {
+        await loadState();
+        resetWeekIfNeeded();
+        render();
+        updateClock();
+        window.setInterval(updateClock, 1000);
+      }
+
+      function render() {
+        tableBody.textContent = "";
+        activities.forEach((activity, index) => {
+          const row = document.createElement("tr");
+          row.className = index % 2 === 0 ? "bg-[#e8edf7]" : "bg-[#f3f6fb]";
+
+          const titleCell = document.createElement("th");
+          titleCell.className = "border border-white p-3 align-top text-left";
+          titleCell.scope = "row";
+
+          const title = document.createElement("p");
+          title.className = "break-words text-sm font-black leading-5 text-stone-950";
+          title.textContent = activity.title;
+
+          const target = document.createElement("p");
+          target.className = "mt-1 break-words text-xs font-semibold leading-4 text-stone-600";
+          target.textContent = activity.target;
+
+          const tokens = document.createElement("p");
+          tokens.className = "mt-2 inline-flex rounded-full bg-white px-2 py-1 text-xs font-black text-[#087f7a]";
+          tokens.textContent = `+${activity.tokens} FP`;
+
+          titleCell.append(title, target, tokens);
+          row.append(titleCell);
+
+          dayLabels.forEach((day) => {
+            const cell = document.createElement("td");
+            cell.className = "h-16 border border-white p-1 text-center align-middle";
+
+            if (!activity.days.includes(day.id)) {
+              cell.innerHTML = '<span class="inline-flex rounded-full bg-white/70 px-2 py-1 text-xs font-bold text-stone-400">Libre</span>';
+            } else {
+              const key = getMarkKey(activity.id, day.id);
+              const mark = marks[key];
+              const group = document.createElement("div");
+              group.className = "flex flex-col items-center justify-center gap-1 sm:flex-row";
+
+              group.append(
+                createMoodButton(activity, day.id, "happy", mark === "happy"),
+                createMoodButton(activity, day.id, "sad", mark === "sad")
+              );
+              cell.append(group);
+            }
+
+            row.append(cell);
+          });
+
+          const deleteCell = document.createElement("td");
+          deleteCell.className = "border border-white p-2 text-center align-middle";
+          const deleteButton = document.createElement("button");
+          deleteButton.className = "rounded-md bg-white px-1.5 py-1 text-xs font-black text-stone-600 hover:text-red-700";
+          deleteButton.type = "button";
+          deleteButton.innerHTML = '<span class="sm:hidden">X</span><span class="hidden sm:inline">Borrar</span>';
+          deleteButton.addEventListener("click", () => removeActivity(activity.id));
+          deleteCell.append(deleteButton);
+          row.append(deleteCell);
+
+          tableBody.append(row);
+        });
+
+        renderStats();
+      }
+
+      function createMoodButton(activity: Activity, day: DayId, mood: Mood, active: boolean) {
+        const button = document.createElement("button");
+        const happy = mood === "happy";
+        button.className = [
+          "grid size-7 place-items-center rounded-full border text-base shadow-sm transition sm:size-9 sm:text-lg",
+          active
+            ? happy
+              ? "border-[#087f7a] bg-[#f8df53]"
+              : "border-red-300 bg-red-100"
+            : "border-white bg-white/80 opacity-70 hover:opacity-100"
+        ].join(" ");
+        button.type = "button";
+        button.textContent = happy ? "🙂" : "🙁";
+        button.setAttribute("aria-label", happy ? "Marcar logrado" : "Marcar no logrado");
+        button.addEventListener("click", () => setMood(activity, day, mood));
+
+        return button;
+      }
+
+      function setMood(activity: Activity, day: DayId, mood: Mood) {
+        const key = getMarkKey(activity.id, day);
+        const previous = marks[key];
+
+        if (previous === mood) {
+          delete marks[key];
+          if (mood === "happy") adjustTokens(-activity.tokens, `-${activity.tokens} FP - ${activity.title}`);
+        } else {
+          marks[key] = mood;
+          if (previous === "happy") adjustTokens(-activity.tokens, `-${activity.tokens} FP - cambio a triste`);
+          if (mood === "happy") adjustTokens(activity.tokens, `+${activity.tokens} FP - ${activity.title}`);
+        }
+
+        saveMarks();
+        render();
+      }
+
+      function removeActivity(activityId: string) {
+        const activity = activities.find((item) => item.id === activityId);
+        if (!activity) return;
+
+        Object.entries(marks).forEach(([key, mark]) => {
+          if (key.startsWith(`${activityId}:`) && mark === "happy") {
+            adjustTokens(-activity.tokens, `-${activity.tokens} FP - actividad borrada`);
+          }
+          if (key.startsWith(`${activityId}:`)) {
+            delete marks[key];
+          }
+        });
+
+        activities = activities.filter((item) => item.id !== activityId);
+        saveActivities();
+        saveMarks();
+        addHistory(`Actividad borrada: ${activity.title}`);
+        render();
+      }
+
+      function renderStats() {
+        const planned = activities.reduce((total, activity) => total + activity.days.length, 0);
+        const happy = Object.values(marks).filter((mark) => mark === "happy").length;
+        const sad = Object.values(marks).filter((mark) => mark === "sad").length;
+        const percent = planned > 0 ? Math.round((happy / planned) * 100) : 0;
+
+        happyCount.textContent = String(happy);
+        plannedCount.textContent = String(planned);
+        scoreRing.textContent = `${percent}%`;
+        progressBar.style.width = `${percent}%`;
+        tokenBalance.textContent = String(economy.balance);
+        tokensEarned.textContent = `+${economy.earnedWeek}`;
+        tokenLevel.textContent = String(Math.max(1, Math.floor(economy.balance / 25) + 1));
+
+        rewardButtons.forEach((button) => {
+          button.disabled = economy.balance < Number(button.dataset.cost || 0);
+        });
+
+        tokenHistory.textContent = "";
+        if (economy.history.length === 0) {
+          const item = document.createElement("li");
+          item.className = "rounded-md bg-stone-100 p-3";
+          item.textContent = "Aun no hay movimientos.";
+          tokenHistory.append(item);
+        } else {
+          economy.history.slice(0, 6).forEach((entry) => {
+            const item = document.createElement("li");
+            item.className = "rounded-md bg-stone-100 p-3";
+            item.textContent = entry;
+            tokenHistory.append(item);
+          });
+        }
+
+        aiMessage.textContent = buildAiMessage(false, sad);
+      }
+
+      function buildAiMessage(boosted: boolean, sadCount = 0) {
+        const pending = getPendingCells();
+        const best = pending.sort((a, b) => b.activity.tokens - a.activity.tokens)[0];
+
+        if (pending.length === 0) {
+          return "Semana cubierta. Puedes revisar recompensas o reiniciar cuando empiece una nueva semana.";
+        }
+
+        if (boosted && best) {
+          return `Sugerencia: empieza por "${best.activity.title}" en ${best.day.label}. Vale +${best.activity.tokens} FP y mueve rapido el porcentaje.`;
+        }
+
+        if (sadCount >= 3) {
+          return "Veo varias caritas tristes. Baja la dificultad de una actividad o asignala a menos dias para recuperar confianza.";
+        }
+
+        if (economy.balance >= 30) {
+          return "Ya hay fichas suficientes para una recompensa grande. Canjear tambien refuerza el sistema.";
+        }
+
+        if (best) {
+          return `Proxima accion recomendada: "${best.activity.title}" en ${best.day.label}. Es la pendiente con mas fichas.`;
+        }
+
+        return "Una carita feliz pequena mantiene viva la racha.";
+      }
+
+      function getPendingCells() {
+        return activities.flatMap((activity) =>
+          activity.days
+            .filter((day) => !marks[getMarkKey(activity.id, day)])
+            .map((day) => ({
+              activity,
+              day: dayLabels.find((item) => item.id === day)!
+            }))
+        );
+      }
+
+      function adjustTokens(amount: number, historyEntry: string) {
+        economy.balance = Math.max(0, economy.balance + amount);
+        economy.earnedWeek = Math.max(0, economy.earnedWeek + amount);
+        addHistory(historyEntry);
+        saveEconomy();
+      }
+
+      async function loadState() {
+        try {
+          const response = await fetch("/api/state", { cache: "no-store" });
+          if (!response.ok) throw new Error("No se pudo leer la base local");
+
+          const state = (await response.json()) as Partial<PersistedState>;
+          activities = normalizeActivities(state.activities) || loadLocalActivities();
+          marks = normalizeMarks(state.marks) || loadLocalMarks();
+          Object.assign(economy, normalizeEconomy(state.economy));
+          setDatabaseStatus(true);
+          persistState();
+          return;
+        } catch {
+          activities = loadLocalActivities();
+          marks = loadLocalMarks();
+          Object.assign(economy, loadLocalEconomy());
+          setDatabaseStatus(false);
+        }
+      }
+
+      function persistState() {
+        const state: PersistedState = { activities, marks, economy };
+        localStorage.setItem(activitiesKey, JSON.stringify(activities));
+        localStorage.setItem(marksKey, JSON.stringify(marks));
+        localStorage.setItem(economyKey, JSON.stringify(economy));
+
+        fetch("/api/state", {
+          method: "PUT",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(state)
+        })
+          .then((response) => {
+            setDatabaseStatus(response.ok);
+          })
+          .catch(() => {
+            setDatabaseStatus(false);
+          });
+      }
+
+      function loadLocalActivities() {
+        const parsed = JSON.parse(localStorage.getItem(activitiesKey) || "null") as Activity[] | null;
+        return normalizeActivities(parsed) || defaultActivities;
+      }
+
+      function loadLocalMarks() {
+        return normalizeMarks(JSON.parse(localStorage.getItem(marksKey) || "{}")) || {};
+      }
+
+      function loadLocalEconomy(): EconomyState {
+        return normalizeEconomy(JSON.parse(localStorage.getItem(economyKey) || "null"));
+      }
+
+      function createEmptyEconomy(): EconomyState {
+        return {
+          balance: 0,
+          earnedWeek: 0,
+          weekKey: getWeekKey(),
+          history: []
+        };
+      }
+
+      function normalizeActivities(value: unknown) {
+        if (!Array.isArray(value) || value.length === 0) return null;
+
+        return value
+          .filter((activity): activity is Activity => {
+            const candidate = activity as Partial<Activity>;
+            return Boolean(
+              candidate &&
+                typeof candidate.id === "string" &&
+                typeof candidate.title === "string" &&
+                Array.isArray(candidate.days)
+            );
+          })
+          .map((activity) => ({
+            id: activity.id,
+            title: activity.title,
+            target: typeof activity.target === "string" ? activity.target : "Sin meta especifica",
+            tokens: clamp(Number(activity.tokens || 5), 1, 20),
+            days: activity.days.filter((day): day is DayId =>
+              ["mon", "tue", "wed", "thu", "fri", "sat"].includes(day)
+            )
+          }));
+      }
+
+      function normalizeMarks(value: unknown) {
+        if (!value || typeof value !== "object") return null;
+
+        return Object.fromEntries(
+          Object.entries(value as Record<string, unknown>).filter(
+            ([, mark]) => mark === "happy" || mark === "sad"
+          )
+        ) as Record<string, Mood>;
+      }
+
+      function normalizeEconomy(value: unknown): EconomyState {
+        const currentWeek = getWeekKey();
+        const parsed = value && typeof value === "object" ? (value as Partial<EconomyState>) : null;
+
+        return {
+          balance: Number(parsed?.balance || 0),
+          earnedWeek: parsed?.weekKey === currentWeek ? Number(parsed?.earnedWeek || 0) : 0,
+          weekKey: currentWeek,
+          history: Array.isArray(parsed?.history) ? parsed.history.slice(0, 10) : []
+        };
+      }
+
+      function resetWeekIfNeeded() {
+        const currentWeek = getWeekKey();
+        if (economy.weekKey !== currentWeek) {
+          marks = {};
+          economy.earnedWeek = 0;
+          economy.weekKey = currentWeek;
+          saveMarks();
+          saveEconomy();
+        }
+      }
+
+      function saveActivities() {
+        persistState();
+      }
+
+      function saveMarks() {
+        persistState();
+      }
+
+      function saveEconomy() {
+        persistState();
+      }
+
+      function setDatabaseStatus(online: boolean) {
+        storageLabel.textContent = online
+          ? "Base local: SQLite conectado"
+          : "Base local: usando respaldo del navegador";
+        storageLabel.className = online
+          ? "mt-3 rounded-md bg-emerald-50 px-3 py-2 text-sm font-bold text-emerald-800"
+          : "mt-3 rounded-md bg-amber-50 px-3 py-2 text-sm font-bold text-amber-800";
+      }
+
+      function addHistory(entry: string) {
+        const time = new Intl.DateTimeFormat("es-PE", {
+          weekday: "short",
+          hour: "2-digit",
+          minute: "2-digit"
+        }).format(new Date());
+
+        economy.history = [`${time} - ${entry}`, ...economy.history].slice(0, 10);
+      }
+
+      function getMarkKey(activityId: string, day: DayId) {
+        return `${activityId}:${day}`;
+      }
+
+      function getWeekKey() {
+        const now = new Date();
+        const monday = new Date(now);
+        const day = monday.getDay() || 7;
+        monday.setDate(monday.getDate() - day + 1);
+        return `${monday.getFullYear()}-${String(monday.getMonth() + 1).padStart(2, "0")}-${String(monday.getDate()).padStart(2, "0")}`;
+      }
+
+      function updateClock() {
+        const now = new Date();
+        dateLabel.textContent = new Intl.DateTimeFormat("es-PE", {
+          weekday: "long",
+          day: "2-digit",
+          month: "long",
+          year: "numeric"
+        }).format(now);
+        timeLabel.textContent = new Intl.DateTimeFormat("es-PE", {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit"
+        }).format(now);
+      }
+
+      function clamp(value: number, min: number, max: number) {
+        return Math.min(max, Math.max(min, value));
+      }
+    </script>
+  </body>
+</html>
